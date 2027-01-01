@@ -1,5 +1,7 @@
 import { catalog, type Lab } from "../content";
 import { audit } from "../grading";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
 function table(header: string[], rows: string[][]) {
   const widths = header.map((label, i) =>
@@ -35,8 +37,26 @@ export interface FixtureReportJson {
   identicalPatternGroups: string[][];
 }
 
+function findUnreferencedJsFiles(lab: Lab, labsRoot = "labs"): string[] {
+  const labDir = join(labsRoot, lab.id);
+  if (!existsSync(labDir)) return [];
+
+  const referenced = new Set<string>([
+    "original.js",
+    "reference.js",
+    ...lab.candidates.map(({ id }) => `${id}.js`),
+  ]);
+
+  return readdirSync(labDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".js"))
+    .map((entry) => entry.name)
+    .filter((name) => !referenced.has(name))
+    .sort();
+}
+
 function summarize(lab: Lab) {
   const patches = lab.candidates.map(({ id }) => id);
+
   const variants = ["original", "reference", ...patches];
   const groups = new Map<string, string[]>();
   const fixtures = lab.fixtures.map(({ id, outcomes }) => {
@@ -133,6 +153,8 @@ export async function report(
   id: string,
   labs = catalog,
   options: ReportOptions = {},
+  labsRoot = "labs",
+
 ) {
   const lab = labs.find((entry) => entry.id === id);
   if (!lab) {
@@ -145,7 +167,16 @@ export async function report(
     if (options.format === "json") {
       return { status: 0, output: JSON.stringify(formatJson(lab), null, 2) };
     }
-    return { status: 0, output: format(lab) };
+    const unreferenced = findUnreferencedJsFiles(lab, labsRoot);
+    const diagnostic = unreferenced.length
+      ? [
+          "",
+          "Unreferenced JavaScript files:",
+          ...unreferenced.map((file) => `- ${file}`),
+        ].join("\n")
+      : "";
+    return { status: 0, output: `${format(lab)}${diagnostic}` };
+
   } catch (error) {
     return {
       status: 1,
