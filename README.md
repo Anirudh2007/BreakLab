@@ -61,7 +61,7 @@ BreakLab lets you investigate realistic bugs in small, interactive apps. Start i
 
 | Action | When to use it | What stays |
 | --- | --- | --- |
-| Restart simulation | Clear the current role’s events and evidence to replay from scratch. Detective also returns to the first event. | Your draft, earned roles and other roles’ traces. |
+| Restart simulation | Clear the current role’s events and evidence to replay from scratch. Restarting Detective also clears its credit and event selection. | Your draft and other roles’ traces and credit. |
 | Restore original | In Developer, confirm replacing your draft with the original function. Copy any edits you need first. | Saved action sequences and other roles. Restoring a changed draft clears Developer credit. |
 | Clear lab data | Confirm a fresh start for this lab. This removes drafts, traces and progress across its revisions and roles. | Other labs and the browser-wide Plain text editor preference. |
 

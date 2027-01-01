@@ -280,6 +280,12 @@ function controller(lab: Lab, role: Role) {
     let p = { ...before, ...patch, lastRole: role, visited: Date.now() };
     if (p.source !== before.source)
       p = editSource({ ...p, source: before.source }, p.source);
+    if (
+      p.event !== before.event ||
+      p.cause !== before.cause ||
+      !same(p.traces.detective, before.traces.detective)
+    )
+      p.earned = { ...p.earned, detective: false };
     if (!same(p.accepted, before.accepted))
       p.earned = { ...p.earned, developer: false };
     p.earned = {
