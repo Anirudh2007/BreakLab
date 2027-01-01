@@ -15,7 +15,7 @@ import {
   ListChecks,
   GitPullRequest,
 } from "lucide-react";
-import { catalog, type Lab } from "../content";
+import { actionLabel, catalog, type Lab } from "../content";
 import { libraryOrders, orderLabels, orderLabs, type LibraryOrder } from "./libraryOrder";
 import {
   load,
@@ -29,7 +29,6 @@ import { expectation } from "../grading/roles";
 import { Art } from "./Art";
 import { Backup } from "./Backup";
 import { ExportTest } from "./ExportTest";
-import { actionLabel } from "./Simulation";
 import { Workbench } from "./Workbench";
 import { resultCountText } from "./resultCount";
 import s from "./App.module.css";

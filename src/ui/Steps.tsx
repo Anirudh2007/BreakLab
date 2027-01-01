@@ -8,11 +8,16 @@ import {
   type RefObject,
 } from "react";
 import { ArrowUp, ArrowDown, X } from "lucide-react";
-import { controls, MAX_ACTIONS, validateActions, type Lab } from "../content";
+import {
+  actionLabel,
+  controls,
+  MAX_ACTIONS,
+  validateActions,
+  type Lab,
+} from "../content";
 import { MAX_IMPORT_BYTES, parseImportedCase } from "../grading/exportCase";
 import type { Assertion } from "../grading/roles";
 import type { Action } from "../runner/engine";
-import { actionLabel } from "./Simulation";
 import s from "./App.module.css";
 
 type FocusTarget = {

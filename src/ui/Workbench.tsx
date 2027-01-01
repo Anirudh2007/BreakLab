@@ -16,7 +16,7 @@ import {
   Play,
   ListOrdered,
 } from "lucide-react";
-import type { Lab } from "../content";
+import { actionLabel, type Lab } from "../content";
 import {
   useSession,
   fitsSource,
@@ -41,7 +41,7 @@ import {
 } from "../grading/roles";
 import type { Action, State } from "../runner/engine";
 import { Tabs, Count, Diff, next, title, link } from "./App";
-import { Simulation, Evidence, actionLabel } from "./Simulation";
+import { Simulation, Evidence } from "./Simulation";
 import { Steps } from "./Steps";
 import { undoLastEvent } from "./undoTrace";
 import type { DraftSelection } from "./Editor";
@@ -974,6 +974,7 @@ function Results({ cases, stale }: { cases: CaseResult[]; stale?: boolean }) {
         >
           <summary>
             {c.passed ? "Pass" : "Fail"} · {c.title} · Step {c.step}
+            {c.actionLabel && ` · ${c.actionLabel}`}
             {!c.passed && c.diff
               ? ` · ${c.diff} (actual: ${formatAtPath(c.actual, c.diff)}, expected: ${formatAtPath(c.expected, c.diff)})`
               : ""}

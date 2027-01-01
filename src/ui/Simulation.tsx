@@ -5,16 +5,10 @@ import {
   Search,
   ReceiptText,
 } from "lucide-react";
-import { controls, observe, receiptTotal, same, type Lab } from "../content";
+import { actionLabel, controls, observe, receiptTotal, type Lab } from "../content";
 import type { Action, State } from "../runner/engine";
 import s from "./App.module.css";
 
-export function actionLabel(lab: Lab, actions: Action[], i: number) {
-  return (
-    controls(lab, actions.slice(0, i)).find((c) => same(c.action, actions[i]))
-      ?.label ?? "Invalid step"
-  );
-}
 export function formatRupees(paise: number) {
   return "₹" + paise / 100;
 }
