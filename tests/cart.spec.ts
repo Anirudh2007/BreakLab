@@ -403,6 +403,40 @@ async function diagnoseCart(page: Page) {
   await button(page, "Check diagnosis").click();
 }
 
+for (const change of ["cause", "event", "trace", "restart"]) {
+  test(`editing Detective evidence (${change}) requires a new diagnosis`, async ({
+    page,
+  }) => {
+    await page.goto(cart + "detective");
+    await diagnoseCart(page);
+    const next = page.getByRole("link", { name: "Continue to Tester" });
+    await expect(next).toBeVisible();
+    await expect(page.getByText(/1 of 4 roles/)).toBeVisible();
+
+    const cause = page.getByLabel("Likely cause");
+    const event = page.getByLabel("First unexpected event");
+    if (change === "cause") await cause.selectOption("add");
+    if (change === "event") await event.selectOption("1");
+    if (change === "trace") await button(page, "Add notebook").click();
+    if (change === "restart") await button(page, "Restart simulation").click();
+
+    await expect(page.getByText(/0 of 4 roles/)).toBeVisible();
+    await expect(next).toBeHidden();
+    await page.reload();
+    await expect(page.getByText(/0 of 4 roles/)).toBeVisible();
+    if (change === "restart") {
+      await diagnoseCart(page);
+    } else {
+      await cause.selectOption("restore");
+      await event.selectOption("2");
+      await expect(next).toBeHidden();
+      await button(page, "Check diagnosis").click();
+    }
+    await expect(page.getByText(/1 of 4 roles/)).toBeVisible();
+    await expect(next).toBeVisible();
+  });
+}
+
 test("completion is announced once, not on rechecks or revisits", async ({
   page,
 }) => {
