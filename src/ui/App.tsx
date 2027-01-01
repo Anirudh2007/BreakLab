@@ -215,6 +215,7 @@ function Library({ directory = false }: { directory?: boolean }) {
   // The catalog order is the default; the title order sorts the filtered list.
   const ordered = orderLabs(filtered, order);
   const resultSummary = resultCountText(filtered.length);
+  const CardHeading = directory ? "h2" : "h3";
   return (
     <section
       className={directory ? s.directory : s.gallery}
@@ -345,9 +346,9 @@ function Library({ directory = false }: { directory?: boolean }) {
                 {lab.concept}
                 <span>{lab.difficulty}</span>
               </div>
-              <h2>
+              <CardHeading>
                 <a href={link(lab, target)}>{lab.title}</a>
-              </h2>
+              </CardHeading>
               <div className={s.byline}>
                 <Author lab={lab} />
               </div>
