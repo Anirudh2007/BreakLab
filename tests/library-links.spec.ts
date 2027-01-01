@@ -10,6 +10,7 @@ const labs = {
   "remove-cart": "The returning notebook",
   "stale-search": "Stale search",
   "vanishing-cart": "Vanishing cart",
+  "receipt-reset-basket": "Apply resets the basket",
 };
 
 for (const width of [1440, 390]) {
@@ -232,6 +233,11 @@ async function completeVisited(page: Page) {
       field: "cart.notebook",
       action: { type: "add", sku: "notebook" },
       value: "0",
+    },
+    "receipt-reset-basket": {
+      field: "discount",
+      action: { type: "subtotal", value: 50100 },
+      value: "5010",
     },
   };
   await page.evaluate((saved) => {
