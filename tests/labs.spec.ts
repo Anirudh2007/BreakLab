@@ -171,6 +171,13 @@ for (const lab of [
     value: "cat #2",
     reviews: [["query", "reject", "repeat"]],
   },
+  {
+    id: "premature-search-result",
+    steps: ["Search ca"],
+    cause: "early",
+    value: "",
+    reviews: [["hide", "reject", "empty"]],
+  },
 ]) {
   test(
     lab.id + " earns all roles with independent evidence",
@@ -215,9 +222,7 @@ for (const lab of [
           .selectOption(reason);
 
         if (lab.id === coupon && patch === "strict") {
-        
           await page.getByLabel("Test case").selectOption("boundary");
-
 
           await runEvidence(page);
           const results = page.locator("details summary");
@@ -229,7 +234,7 @@ for (const lab of [
             page.getByText("Approval needs a passing full suite."),
           ).toBeVisible();
           await expect(page).not.toHaveURL(/debrief$/);
-          
+
           await page.getByLabel("Test case").selectOption("");
         }
 
