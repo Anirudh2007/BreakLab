@@ -6,6 +6,7 @@ const labs = {
   "invalid-coupon": "Invalid coupon discount",
   "mixed-cart": "The half-restored order",
   "premature-search-result": "The result arrived early",
+  "replace-cart-item": "The replaced cart",
   "remove-cart": "The returning notebook",
   "stale-search": "Stale search",
   "vanishing-cart": "Vanishing cart",
@@ -203,6 +204,11 @@ async function completeVisited(page: Page) {
       value: "0",
     },
     "mixed-cart": {
+      field: "cart.notebook",
+      action: { type: "add", sku: "notebook" },
+      value: "1",
+    },
+    "replace-cart-item": {
       field: "cart.notebook",
       action: { type: "add", sku: "notebook" },
       value: "1",

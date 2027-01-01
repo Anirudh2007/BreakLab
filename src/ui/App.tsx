@@ -148,34 +148,44 @@ function Library({ directory = false }: { directory?: boolean }) {
   const [completionFilter, setCompletionFilter] = useState(
     saved?.completion ?? "All",
   );
-  const savedAt = useRef(0);
-  // Spaced out: past the browser's replaceState limit, Chromium ignores link clicks.
+  const pendingSave = useRef<{
+    difficulty: string;
+    search: string;
+    completion: string;
+  } | null>(
+    null,
+  );
+  const flushSave = () => {
+    if (!directory || !pendingSave.current) return;
+    history.replaceState(pendingSave.current, "");
+    pendingSave.current = null;
+  };
+  const saveFilters = (
+    nextDifficulty: string,
+    nextSearch: string,
+    nextCompletion: string,
+  ) => {
+    if (!directory) return;
+    pendingSave.current = {
+      difficulty: nextDifficulty,
+      search: nextSearch,
+      completion: nextCompletion,
+    };
+    queueMicrotask(flushSave);
+  };
   useEffect(() => {
     if (!directory) return;
-    const save = () =>
-      history.replaceState(
-        { difficulty, search, completion: completionFilter },
-        "",
-      );
-    const timer = setTimeout(
-      () => {
-        savedAt.current = Date.now();
-        save();
-      },
-      Math.max(0, savedAt.current + 200 - Date.now()),
-    );
-    // A link or reload can leave before the timer fires.
     const follow = ({ target }: MouseEvent) => {
-      if (target instanceof Element && target.closest("a")) save();
+      if (target instanceof Element && target.closest("a")) flushSave();
     };
     window.addEventListener("click", follow, true);
-    window.addEventListener("beforeunload", save);
+    window.addEventListener("beforeunload", flushSave);
     return () => {
-      clearTimeout(timer);
+      flushSave();
       window.removeEventListener("click", follow, true);
-      window.removeEventListener("beforeunload", save);
+      window.removeEventListener("beforeunload", flushSave);
     };
-  }, [directory, difficulty, search, completionFilter]);
+  }, [directory]);
   const searchRef = useRef<HTMLInputElement>(null);
   const first = recentLab().lab;
   const filtered = [first, ...labs.filter((l) => l !== first)].filter(
@@ -190,6 +200,7 @@ function Library({ directory = false }: { directory?: boolean }) {
     setSearch("");
     setDifficulty("All");
     setCompletionFilter("All");
+    saveFilters("All", "", "All");
     searchRef.current?.focus();
   };
   const resultSummary = resultCountText(filtered.length);
@@ -217,7 +228,10 @@ function Library({ directory = false }: { directory?: boolean }) {
           <button
             key={d}
             aria-pressed={d === difficulty}
-            onClick={() => setDifficulty(d)}
+            onClick={() => {
+              setDifficulty(d);
+              saveFilters(d, search, completionFilter);
+            }}
           >
             {d}
           </button>
@@ -244,7 +258,10 @@ function Library({ directory = false }: { directory?: boolean }) {
             aria-label="Search labs"
             aria-describedby="lab-search-help"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              saveFilters(difficulty, e.target.value, completionFilter);
+            }}
           />
         )}
       </div>

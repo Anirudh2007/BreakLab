@@ -172,6 +172,13 @@ for (const lab of [
     reviews: [["query", "reject", "repeat"]],
   },
   {
+    id: "replace-cart-item",
+    steps: ["Add notebook", "Add pencil"],
+    cause: "replace",
+    value: "1",
+    reviews: [["one-each", "reject", "one"]],
+  },
+  {
     id: "premature-search-result",
     steps: ["Search ca"],
     cause: "early",
