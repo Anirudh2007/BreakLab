@@ -392,10 +392,18 @@ test("contributors can find people and event instructions", async ({
   page,
 }) => {
   await page.goto("/#/contribute");
-  await expect(page.getByRole("link", { name: "ECWoC 2027" })).toBeVisible({
+  await expect(page.getByRole("link", { name: "SWoC27" })).toBeVisible({
     timeout: 2000,
   });
-  await expect(page.getByRole("link", { name: "SWoC 2027" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "SWoC27" })).toHaveAttribute(
+    "href",
+    "https://github.com/d1vyom/BreakLab/labels/SWoC27",
+  );
+  await expect(page.getByRole("link", { name: "woc-2027" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "woc-2027" })).toHaveAttribute(
+    "href",
+    "https://github.com/d1vyom/BreakLab/labels/woc-2027",
+  );
   await expect(
     page.getByRole("link", { name: "Bhavnoor9407" }),
   ).toHaveAttribute("href", "https://github.com/Bhavnoor9407");
