@@ -537,3 +537,38 @@ test("allows compatible duplicate fixture sequences with reordered JSON keys", (
 
   expect(() => validateLab(lab)).not.toThrow();
 });
+
+test("search labs can declare their own query choices", () => {
+  const stale = catalog.find((l) => l.id === "stale-search")!;
+  const custom = JSON.parse(
+    JSON.stringify(stale)
+      .replace(/\bcat\b/g, "apple")
+      .replace(/\bca\b/g, "ap"),
+  );
+  custom.view.queries = ["ap", "apple"];
+  expect(() => validateLab(custom)).not.toThrow();
+
+  custom.fixtures[0].actions[0].query = "dog";
+  expect(() => validateLab(custom)).toThrow(/fixtures/);
+});
+
+test("pending entries and snapshots follow the lab's query list", () => {
+  const stale = catalog.find((l) => l.id === "stale-search")!;
+  const lab: Lab = {
+    ...stale,
+    view: { ...stale.view, queries: ["ap", "apple"] },
+  };
+  const state = {
+    query: "ap",
+    latest: 1,
+    pending: [{ id: 1, query: "ap" }],
+    results: [],
+  };
+  expect(() => validateState(lab, state)).not.toThrow();
+  expect(() => validateState(lab, { ...state, query: "cat" })).toThrow(
+    /Unknown query/,
+  );
+  expect(() =>
+    validateState(lab, { ...state, pending: [{ id: 1, query: "cat" }] }),
+  ).toThrow(/Unknown query/);
+});
